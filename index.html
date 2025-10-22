@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yasmina</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+            font-size: 28px;
+        }
+        
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            justify-items: center;
+        }
+        
+        .photo-item {
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .student-photo {
+            width: 180px;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            margin-bottom: 10px;
+        }
+        
+        .student-name {
+            font-size: 18px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        /* Деталдык маалымат */
+        .student-detail {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .student-detail.active {
+            display: block;
+        }
+        
+        .detail-header {
+            margin-bottom: 20px;
+        }
+        
+        .detail-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #777;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .detail-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .detail-photo {
+            width: 150px;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+        
+        .detail-info {
+            text-align: center;
+            width: 100%;
+        }
+        
+        .detail-info p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ПОВ-7-23 группасы</h1>
+        
+        <div class="photo-gallery" id="photoGallery">
+            <!-- Студенттердин суроттору JavaScript менен толтурулат -->
+        </div>
+    </div>
+    
+    <!-- Деталдык маалымат -->
+    <div class="overlay" id="overlay"></div>
+    <div class="student-detail" id="studentDetail">
+        <button class="close-btn" id="closeDetail">×</button>
+        <div class="detail-header">
+            <div class="detail-name" id="detailName">Студенттин аты</div>
+        </div>
+        <div class="detail-content">
+            <img id="detailPhoto" src="" alt="Студенттин сүрөтү" class="detail-photo">
+            <div class="detail-info">
+                <p><strong>Университет:</strong>КГУ</p>
+                <p><strong>Курс:</strong> 3</p>
+                <p><strong>Факультет:</strong> ОСПО ИНИТ</p>
+                <p><strong>Группа:</strong> ПОВ-7-23</p>
+                <p><strong>Телефон:</strong> <span id="detailPhone"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Студенттердин маалыматтары
+        const students = [
+            { 
+                id: 1, 
+                name: "Ясмина", 
+                photo: "yasmina.jpg",
+                phone: "+996 555 111111"
+            },
+            { 
+                id: 2, 
+                name: "Мухлиса", 
+                photo: "nazarmatovva.jpg", 
+                phone: "+996 555 222222"
+            },
+            { 
+                id: 3, 
+                name: "Айзат", 
+                photo: "aizat.jpg",
+                phone: "+996 555 333333"
+            },
+            { 
+                id: 4, 
+                name: "Таттыбубу", 
+                photo: "tatyna.jpg",
+                phone: "+996 555 444444"
+            },
+            { 
+                id: 5, 
+                name: "Нурзат", 
+                photo: "nurzat.jpg",
+                phone: "+996 555 555555"
+            },
+            { 
+                id: 6, 
+                name: "Буазия", 
+                photo: "buazya.jpg",
+                phone: "+996 555 666666"
+            },
+            { 
+                id: 7, 
+                name: "Нуриза", 
+                photo: "nuriza.jpg",
+                phone: "+996 555 777777"
+            },
+            { 
+                id: 8, 
+                name: "Акбермет", 
+                photo: "akbermet.jpg",
+                phone: "+996 555 888888"
+            },
+            { 
+                id: 9, 
+                name: "Раяна", 
+                photo: "rayana.jpg",
+                phone: "+996 555 999999"
+            },
+            { 
+                id: 10, 
+                name: "Нурайым", 
+                photo: "nuraiym.jpg",
+                phone: "+996 555 000000"
+            },
+            { 
+                id: 11, 
+                name: "Жылдызбек", 
+                photo: "jyldyzbek.jpg",
+                phone: "+996 555 121212"
+            },
+            { 
+                id: 12, 
+                name: "Эсенкелди", 
+                photo: "esenkeldi.jpg",
+                phone: "+996 555 232323"
+            },
+            { 
+                id: 13, 
+                name: "Азамат", 
+                photo: "azamatt.jpg",
+                phone: "+996 555 343434"
+            },
+            { 
+                id: 14, 
+                name: "Нурдан", 
+                photo: "nurdann.jpg",
+                phone: "+996 555 454545"
+            },
+          { 
+                id: 15, 
+                name: "Нурдоолот", 
+                photo: "nurdoolot.jpg",
+                phone: "+996 555 454545"
+            },
+        ];
+
+        // DOM элементтери
+        const photoGallery = document.getElementById('photoGallery');
+        const studentDetail = document.getElementById('studentDetail');
+        const overlay = document.getElementById('overlay');
+        const closeDetail = document.getElementById('closeDetail');
+
+        // Студенттердин суротторун түзүү
+        function renderPhotoGallery() {
+            photoGallery.innerHTML = '';
+            
+            students.forEach(student => {
+                const item = document.createElement('div');
+                item.className = 'photo-item';
+                item.setAttribute('data-id', student.id);
+                
+                item.innerHTML = `
+                    <img src="${student.photo}" alt="${student.name}" class="student-photo">
+                    <div class="student-name">${student.name}</div>
+                `;
+                
+                photoGallery.appendChild(item);
+            });
+            
+            // Суротторго клик кошуу
+            document.querySelectorAll('.photo-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const studentId = parseInt(this.getAttribute('data-id'));
+                    showStudentDetail(studentId);
+                });
+            });
+        }
+
+        // Студенттин маалыматын көрсөтүү
+        function showStudentDetail(studentId) {
+            const student = students.find(s => s.id === studentId);
+            
+            if (student) {
+                document.getElementById('detailName').textContent = student.name;
+                document.getElementById('detailPhoto').src = student.photo;
+                document.getElementById('detailPhoto').alt = student.name;
+                document.getElementById('detailPhone').textContent = student.phone;
+                
+                studentDetail.classList.add('active');
+                overlay.classList.add('active');
+            }
+        }
+
+        // Деталдык маалыматты жабуу
+        closeDetail.addEventListener('click', () => {
+            studentDetail.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        overlay.addEventListener('click', () => {
+            studentDetail.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        // Документ дайын болгондо галереяны көрсөтүү
+        document.addEventListener('DOMContentLoaded', renderPhotoGallery);
+    </script>
+</body>
+</html>
